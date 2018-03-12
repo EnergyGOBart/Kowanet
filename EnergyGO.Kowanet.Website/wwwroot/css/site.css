@@ -1,0 +1,49 @@
+﻿body {
+    padding-top: 50px;
+    padding-bottom: 20px;
+}
+
+/* Logo image in navbar brand */
+.navbar-brand > img {
+    height: 100%;
+    margin-top: -4px;
+    padding-right: 20px;
+}
+
+.navbar
+{
+    background: #fff;
+}
+
+.navbar-nav > li,
+.navbar-header {
+    font-size: 20px;
+}
+
+/* Custom font */
+body {
+    font-family: 'montserratmedium', sans-serif;
+}
+
+p,
+li
+{
+    font-size: 115%;
+    line-height: 1.6;
+}
+
+/* Jumbotron image */
+.jumbotron {
+    margin-bottom: 0;
+    background-image: url('/images/jumbotron.jpg');
+    background-position: 0 25%;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.jumbotron  h1,
+.jumbotron  p
+{
+    color: #fff;
+}
+
