@@ -34,7 +34,8 @@ namespace EnergyGO.Kowanet.Website
             }
             else
             {
-                app.UseExceptionHandler("/Home/Error");
+                app.UseStatusCodePagesWithRedirects("/Error/{0}");
+                app.UseExceptionHandler("/Error/Unknown");
             }
 
             app.UseStaticFiles();

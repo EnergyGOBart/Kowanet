@@ -10,9 +10,16 @@
     padding-right: 20px;
 }
 
-.navbar
+.navbar .navbar-nav > li > a,
+.navbar-header
 {
-    background: #fff;
+    color: #fff;
+}
+
+.navbar .navbar-nav > li > a:hover,
+.navbar .navbar-nav > li > a:focus {
+    background-color: #00AAD4;
+    color: #fff;
 }
 
 .navbar-nav > li,
@@ -26,7 +33,8 @@ body {
 }
 
 p,
-li
+li,
+dl
 {
     font-size: 115%;
     line-height: 1.6;
@@ -47,3 +55,7 @@ li
     color: #fff;
 }
 
+.vertical-separation
+{
+    margin-top: 50px;
+}
