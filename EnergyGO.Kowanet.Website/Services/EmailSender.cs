@@ -21,23 +21,26 @@ namespace EnergyGO.Kowanet.Website.Services
         public EmailSender(IOptions<SparkPostOptions> options)
         {
             mailOptions = options.Value;
-            
-            smtp = new SmtpClient(mailOptions.Server);
-            smtp.EnableSsl = true;
-            smtp.Port = mailOptions.Port;
-            smtp.Credentials = new System.Net.NetworkCredential(mailOptions.User, mailOptions.Key);
+
+            smtp = new SmtpClient(mailOptions.Server)
+            {
+                EnableSsl = true,
+                Port = mailOptions.Port,
+                Credentials = new System.Net.NetworkCredential(mailOptions.User, mailOptions.Key)
+            };
         }
 
         public Task SendEmailAsync(string email, string subject, string message)
         {
             var mail = new MailMessage()
             {
-                From = new MailAddress(email),
+                From = new MailAddress("no-reply@energygo.nl"),
                 Subject = "[KoWaNet] " + subject,
                 Body = message
             };
 
             mail.To.Add(mailOptions.Recipient);
+            mail.ReplyToList.Add(new MailAddress(email));
             
             smtp.SendAsync(mail, null);
             return Task.CompletedTask;
