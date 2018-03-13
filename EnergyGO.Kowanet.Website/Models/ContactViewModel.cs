@@ -8,11 +8,6 @@ namespace EnergyGO.Kowanet.Website.Models
 {
     public class ContactViewModel
     {
-        [Display(Name = "Uw naam:")]
-        [StringLength(256)]
-        [Required(ErrorMessage = "Dit veld is verplicht.")]
-        public string Name { get; set; }
-
         [Display(Name = "Uw email adres:")]
         [StringLength(256)]
         [EmailAddress(ErrorMessage = "Ongeldig email adres")]

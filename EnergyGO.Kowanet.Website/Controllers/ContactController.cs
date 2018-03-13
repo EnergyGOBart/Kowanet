@@ -3,12 +3,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using EnergyGO.Kowanet.Website.Models;
+using EnergyGO.Kowanet.Website.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnergyGO.Kowanet.Website.Controllers
 {
     public class ContactController : Controller
     {
+        private IEmailSender emailSender;
+
+        public ContactController(IEmailSender emailSender)
+        {
+            this.emailSender = emailSender;
+        }
+        
         [HttpGet]
         public IActionResult Index()
         {
@@ -17,7 +25,7 @@ namespace EnergyGO.Kowanet.Website.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Index(ContactViewModel model)
+        public async Task<IActionResult> Index(ContactViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -26,7 +34,7 @@ namespace EnergyGO.Kowanet.Website.Controllers
 
             try
             {
-                // Send email
+                await emailSender.SendEmailAsync(model.Email, model.Subject, model.Message);
 
                 ViewBag.Status = "Success";
                 ViewBag.Message = "Uw bericht is verzonden.";
