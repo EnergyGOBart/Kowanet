@@ -1,13 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using EnergyGO.Kowanet.Website.Common;
 using EnergyGO.Kowanet.Website.Models.Options;
 using EnergyGO.Kowanet.Website.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Localization.Routing;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.Collections.Generic;
+using System.Globalization;
 
 namespace EnergyGO.Kowanet.Website
 {
@@ -23,12 +26,15 @@ namespace EnergyGO.Kowanet.Website
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            // Create application options
-            services.AddOptions();
-            services.Configure<SparkPostOptions>(Configuration.GetSection("SparkPost"));
+            services.AddMvc(options =>
+            {
+                // Add localization pipeline
+                options.Filters.Add(new MiddlewareFilterAttribute(typeof(LocalizationPipeline)));
+            });
 
-            services.AddMvc();
-            services.AddSingleton<IEmailSender, EmailSender>();
+            ApplicationOptions(services);
+            EnableLocalization(services);
+            DependencyInjection(services);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -49,10 +55,97 @@ namespace EnergyGO.Kowanet.Website
 
             app.UseMvc(routes =>
             {
+                // Localization
                 routes.MapRoute(
-                    name: "default",
-                    template: "{controller=Home}/{action=Index}/{id?}");
+                    name: "localization",
+                    template: "{culture=nl-NL}/{controller=Home}/{action=Index}/{id?}");
+
+                // Default route
+                routes.MapRoute(
+                        name: "default",
+                        template: "{controller=Home}/{action=Index}/{id?}");
             });
+        }
+
+        /// <summary>
+        ///    Read application properties from the appsettings.json file
+        /// </summary>
+        /// <param name="services"></param>
+        private void ApplicationOptions(IServiceCollection services)
+        {
+            services.AddOptions();
+            services.Configure<SparkPostOptions>(Configuration.GetSection("SparkPost"));
+        }
+
+        /// <summary>
+        ///    Configures the dependency injection.
+        /// </summary>
+        /// <param name="services"></param>
+        private void DependencyInjection(IServiceCollection services)
+        {
+            services.AddSingleton<IEmailSender, EmailSender>();
+        }
+
+        /// <summary>
+        ///    Enables localization.
+        /// </summary>
+        /// <param name="services"></param>
+        private void EnableLocalization(IServiceCollection services)
+        {
+            // Defines the supported cultures
+            var supportedCultures = new[]
+            {
+                new CultureInfo("en-US"),
+                new CultureInfo("nl-NL"),
+            };
+
+            // Configures the localization options.
+            var localizationOptions = new RequestLocalizationOptions()
+            {
+                DefaultRequestCulture = new RequestCulture(culture: "nl-NL", uiCulture: "nl-NL"),
+                SupportedCultures = supportedCultures,
+                SupportedUICultures = supportedCultures
+            };
+
+            /* Providers to determine a culture for each request. There are multiple providers available:
+             *   RouteData In the query string (?culture=en-US&ui-culture=en-US)
+             *   2. In a cookie called ASPNET_CULTURE (c=en-US|uic=en-US)
+             *   3. Using the Accept-Language header
+             *   4. The default culture
+             *   5. The local thread culture
+             */
+            localizationOptions.RequestCultureProviders = new List<IRequestCultureProvider>()
+            {
+                // Gets the culture from the route path (url).
+                new RouteDataRequestCultureProvider() { Options = localizationOptions },
+
+                // Get the culture from the query data (?culture=en-US&ui-culture=en-US)
+                new QueryStringRequestCultureProvider() {Options = localizationOptions},
+
+                // Gets the culture from the Accept-language header
+                new AcceptLanguageHeaderRequestCultureProvider() {Options = localizationOptions },
+
+                // Get the culture from a cookie called ASPNET_CULTURE (c=en-US}uic=en-US)
+                new CookieRequestCultureProvider() { Options = localizationOptions}
+            };
+
+            // Add the RequestLocalizationOptions to the services
+            services.AddSingleton(localizationOptions);
+
+
+            /* Enable the Razor View Engine to search for Localized views.
+             * It looks in subfolders, i.e.
+             *    Views/Controller/en/Action
+             *    Views/Shared/en/
+             */
+            services.Configure<RazorViewEngineOptions>(options =>
+            {
+                options.ViewLocationExpanders.Add(new LanguageViewLocationExpander(LanguageViewLocationExpanderFormat.SubFolder));
+            });
+
+            // Add resource files for localization.
+            // Resource file are named ResourcePath/<resource>_en.resx
+            services.AddLocalization(options => options.ResourcesPath = "Resources");
         }
     }
 }
