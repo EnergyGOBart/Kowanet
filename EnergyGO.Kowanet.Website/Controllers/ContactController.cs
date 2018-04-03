@@ -36,14 +36,14 @@ namespace EnergyGO.Kowanet.Website.Controllers
             {
                 await emailSender.SendEmailAsync(model.Email, model.Subject, model.Message);
 
-                ViewBag.Status = "Success";
-                ViewBag.Message = "Uw bericht is verzonden.";
+                ViewBag.Status = Resources.Translations.ContactFormSuccessStatus;
+                ViewBag.Message = Resources.Translations.ContactFormSuccessMessage;
             }
             catch (Exception )
             {
                 // Logging required
-                ViewBag.Status = "Mislukt";
-                ViewBag.Message = "Er is een fout opgetreden, uw bericht is niet verzonden.";
+                ViewBag.Status = Resources.Translations.ContactFormFailedStatus;
+                ViewBag.Message = Resources.Translations.ContactFormFailedMessage;
             }
 
             return View("SendResult", model);

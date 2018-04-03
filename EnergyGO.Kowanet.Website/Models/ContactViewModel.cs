@@ -1,26 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace EnergyGO.Kowanet.Website.Models
 {
     public class ContactViewModel
     {
-        [Display(Name = "Uw email adres:")]
-        [StringLength(256)]
-        [EmailAddress(ErrorMessage = "Ongeldig email adres")]
-        [Required(ErrorMessage = "Dit veld is verplicht.")]
+        [Display(Name = "EmailDisplayName")]
+        [StringLength(256, ErrorMessage = "EmailStringLengthError")]
+        [EmailAddress(ErrorMessage = "EmailInvalidError")]
+        [Required(ErrorMessage = "EmailRequiredError")]
         public string Email { get; set; }
 
-        [Display(Name = "Onderwerp:")]
-        [StringLength(256)]
-        [Required(ErrorMessage = "Dit veld is verplicht.")]
+        [Display(Name = "SubjectDisplayName")]
+        [StringLength(256, ErrorMessage = "SubjectStringLengthError")]
         public string Subject { get; set; }
 
-        [Display(Name = "Bericht:")]
-        [Required(ErrorMessage = "Dit veld is verplicht.")]
+        [Display(Name = "MessageDisplayName")]
+        [Required(ErrorMessage = "MessageRequiredError")]
+        [StringLength(10000, ErrorMessage = "MessageStringLengthError")]
         public string Message { get; set; }
     }
 }

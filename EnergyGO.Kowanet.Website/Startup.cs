@@ -1,6 +1,7 @@
 ﻿using EnergyGO.Kowanet.Website.Common;
 using EnergyGO.Kowanet.Website.Models.Options;
 using EnergyGO.Kowanet.Website.Services;
+using EnergyGO.Kowanet.Website.Validation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Localization;
@@ -26,10 +27,20 @@ namespace EnergyGO.Kowanet.Website
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddMvc(options =>
+            // Enable MVC
+            var mvc = services.AddMvc(options =>
             {
                 // Add localization pipeline
                 options.Filters.Add(new MiddlewareFilterAttribute(typeof(LocalizationPipeline)));
+            });
+
+            // Adds a single data annotations resource file
+            mvc.AddDataAnnotationsLocalization(options =>
+            {
+                options.DataAnnotationLocalizerProvider = (type, factory) =>
+                {
+                    return factory.Create(typeof(ValidationMessages));
+                };
             });
 
             ApplicationOptions(services);
@@ -58,7 +69,7 @@ namespace EnergyGO.Kowanet.Website
                 // Localization
                 routes.MapRoute(
                     name: "localization",
-                    template: "{culture=nl-NL}/{controller=Home}/{action=Index}/{id?}");
+                    template: "{culture=nl}/{controller=Home}/{action=Index}/{id?}");
 
                 // Default route
                 routes.MapRoute(
@@ -95,8 +106,8 @@ namespace EnergyGO.Kowanet.Website
             // Defines the supported cultures
             var supportedCultures = new[]
             {
-                new CultureInfo("en-US"),
-                new CultureInfo("nl-NL"),
+                new CultureInfo("nl"),
+                new CultureInfo("en"),
             };
 
             // Configures the localization options.
@@ -131,7 +142,6 @@ namespace EnergyGO.Kowanet.Website
 
             // Add the RequestLocalizationOptions to the services
             services.AddSingleton(localizationOptions);
-
 
             /* Enable the Razor View Engine to search for Localized views.
              * It looks in subfolders, i.e.
