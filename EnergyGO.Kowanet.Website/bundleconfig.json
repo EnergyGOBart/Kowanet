@@ -10,11 +10,11 @@
       "wwwroot/lib/fontawesome/css/fontawesome-all.css",
       "wwwroot/css/site.css"
     ],
-    // Optionally specify minification options
     "minify": {
       "enabled": true
     }
   },
+  // General javascript on every page
   {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
@@ -23,12 +23,24 @@
       "wwwroot/js/site.js",
       "wwwroot/js/appInsight.js"
     ],
-    // Optionally specify minification options
     "minify": {
       "enabled": true,
       "renameLocals": true
     },
-    // Optionally generate .map file
+    "sourceMap": false
+  },
+  // Jquery validation for forms
+  {
+    "outputFileName": "wwwroot/js/jquery.validation.min.js",
+    "inputFiles": [
+      "wwwroot/lib/jquery-validation/dist/jquery.validate.min.js",
+      "wwwroot/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js",
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
     "sourceMap": false
   }
+
 ]
