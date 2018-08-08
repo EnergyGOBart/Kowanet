@@ -62,7 +62,17 @@ namespace EnergyGO.Kowanet.Website
                 app.UseExceptionHandler("/Error/Unknown");
             }
 
+            // [NwebSec] Registered before static files to always set header
+            // app.UseHsts(hsts => hsts.MaxAge(365));
+            app.UseXContentTypeOptions();
+            app.UseReferrerPolicy(opts => opts.NoReferrer());
+
             app.UseStaticFiles();
+
+            // [NwebSec] Registered after static files, to set headers for dynamic content.
+            app.UseXfo(xfo => xfo.Deny());
+            app.UseRedirectValidation(); // Register this earlier if there's middleware that might redirect.
+            ConfigureCsp(app);
 
             app.UseMvc(routes =>
             {
@@ -156,6 +166,28 @@ namespace EnergyGO.Kowanet.Website
             // Add resource files for localization.
             // Resource file are named ResourcePath/<resource>_en.resx
             services.AddLocalization(options => options.ResourcesPath = "Resources");
+        }
+
+        /// <summary>
+        ///    Configure content security protocol (CSP).
+        /// </summary>
+        /// <param name="app"></param>
+        private void ConfigureCsp(IApplicationBuilder app)
+        {
+            app.UseCsp(options => options
+               .DefaultSources(s => s.Self())
+               .ScriptSources(s =>
+                    s.Self()
+                    .CustomSources("https://az416426.vo.msecnd.net"))
+               .ConnectSources(
+                    s => s.Self()
+                    .CustomSources("https://dc.services.visualstudio.com"))
+            );
+            //               .ReportUris(r => r.Uris("/report")));
+
+            //            app.UseCspReportOnly(options => options
+            //                .DefaultSources(s => s.Self())
+            //                .ImageSources(s => s.None()));
         }
     }
 }
