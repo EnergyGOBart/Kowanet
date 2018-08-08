@@ -1,11 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using EnergyGO.Kowanet.Website.Models;
+﻿using EnergyGO.Kowanet.Website.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
+using System.Net;
 
 namespace EnergyGO.Kowanet.Website.Controllers
 {
