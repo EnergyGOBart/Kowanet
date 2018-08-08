@@ -11,6 +11,7 @@ namespace EnergyGO.Kowanet.Website.Controllers
 {
     public class ErrorController : Controller
     {
+        [ResponseCache(Duration = 86400)]
         public IActionResult Unknown()
         {
             HttpContext.Response.StatusCode = (int)HttpStatusCode.BadRequest;

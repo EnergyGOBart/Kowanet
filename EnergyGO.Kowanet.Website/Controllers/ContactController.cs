@@ -16,7 +16,8 @@ namespace EnergyGO.Kowanet.Website.Controllers
         {
             this.emailSender = emailSender;
         }
-        
+
+        [ResponseCache(Duration = 86400)]
         [HttpGet]
         public IActionResult Index()
         {

@@ -8,6 +8,7 @@ using EnergyGO.Kowanet.Website.Models;
 
 namespace EnergyGO.Kowanet.Website.Controllers
 {
+    [ResponseCache(Duration = 86400)]
     public class HomeController : Controller
     {
         public IActionResult Index()
