@@ -182,6 +182,8 @@ namespace EnergyGO.Kowanet.Website
                .ConnectSources(
                     s => s.Self()
                     .CustomSources("https://dc.services.visualstudio.com"))
+                .FrameSources(s => s.CustomSources("https://www.youtube.com"))  // Forward compatibility
+                .ChildSources(s => s.CustomSources("https://www.youtube.com"))  // Backward compatibility
             );
             //               .ReportUris(r => r.Uris("/report")));
 
