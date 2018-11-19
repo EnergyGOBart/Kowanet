@@ -17,6 +17,7 @@ namespace EnergyGO.Kowanet.Website.Controllers
 
         [ResponseCache(Duration = 86400)]
         [HttpGet]
+        [ResponseCache(Duration = 86400)]
         public IActionResult Index()
         {
             return View();
