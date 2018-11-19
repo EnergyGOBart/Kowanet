@@ -5,7 +5,7 @@ namespace EnergyGO.Kowanet.Website.Controllers
     public class InformationController : Controller
     {
         [HttpGet]
-      //  [ResponseCache(Duration = 86400)]
+        [ResponseCache(Duration = 86400)]
         public IActionResult NaturalGasFree()
         {
             return View();
