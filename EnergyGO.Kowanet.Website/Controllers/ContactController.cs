@@ -33,6 +33,12 @@ namespace EnergyGO.Kowanet.Website.Controllers
 
             try
             {
+                // For experimental purposes, spam emails are still send, but marked as SPAM
+                if (!String.IsNullOrEmpty(model.MapsItna))
+                {
+                    model.Subject = "[Spam] " + model.Subject;
+                }
+
                 await emailSender.SendEmailAsync(model.Email, model.Subject, model.Message);
 
                 ViewBag.Status = Resources.Translations.ContactFormSuccessStatus;

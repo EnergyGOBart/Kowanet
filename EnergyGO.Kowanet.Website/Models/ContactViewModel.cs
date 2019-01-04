@@ -18,5 +18,8 @@ namespace EnergyGO.Kowanet.Website.Models
         [Required(ErrorMessage = "MessageRequiredError")]
         [StringLength(10000, ErrorMessage = "MessageStringLengthError")]
         public string Message { get; set; }
+
+        [Display(Name = "AntiSpamDisplayName")]
+        public string MapsItna { get; set; }
     }
 }
