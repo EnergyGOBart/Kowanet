@@ -28,6 +28,11 @@
                     <textarea asp-for="Message" class="form-control" rows="10"></textarea>
                     <span asp-validation-for="Message" class="text-danger"></span>
                 </div>
+                <div class="form-group anti-spam">
+                    <label asp-for="MapsItna" class="control-label"></label>
+                    <input asp-for="MapsItna" class="form-control" />
+                    <span asp-validation-for="MapsItna" class="text-danger"></span>
+                </div>
                 <div class="form-group">
                     <input type="submit" value="Verzenden" class="btn btn-success" />
                 </div>
