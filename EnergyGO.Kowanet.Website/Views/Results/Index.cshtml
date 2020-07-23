@@ -1,20 +1,49 @@
-﻿
+﻿@model FileBrowserViewModel
 @{
-    ViewData["Title"] = "Resultaten";
+    ViewData["Title"] = "Documenten";
 }
 
 <div class="container">
-    <h1>Resultaten</h1>
+    <h1>@ViewData["Title"]</h1>
 
-    <h2>Papers</h2>
-    <ul>
-        <li>
-            <a href="https://energygo.blob.core.windows.net/kowanet/Ppt%20SES%20conference_2019_Session%2017_Sabine%20Jansen.pdf" target="_blank">
-                Designing smart low temperature heat grids based on spatial allocation of demands and sources,
-                <em>S. Jansen, S. Mohammadi, M. Elswijk, H. Eijdems</em>, 5th International Conference on Smart Energy SystemsCopenhagen, 10-11 September 2019
-            </a>
-        </li>
-    </ul>
+
+    <div class="col-md-offset-2">
+        <ul class="list-unstyled">
+
+            @if (!string.IsNullOrEmpty(Model.CurrentDirectory))
+            {
+                <li>
+                    <i class="glyphicon glyphicon-folder-close"></i>
+                    <a asp-action="Index" asp-route-directory="@Model.ParentDirectory">
+                        ..
+                    </a>
+                </li>
+            }
+
+            @foreach (var item in Model.BlobItems)
+            {
+                if (item.IsPrefix)
+                {
+                    var directory = string.IsNullOrEmpty(Model.CurrentDirectory) ? item.Prefix : Model.CurrentDirectory + "/" + item.Prefix;
+
+                    <li>
+                        <i class="glyphicon glyphicon-folder-close"></i>
+                        <a asp-action="Index" asp-route-directory="@directory">
+                            @item.Prefix
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li>
+                        <i class="glyphicon glyphicon-file"></i>
+                        <a href="@Model.ContainerUrl/@item.Blob.Name" target="_blank">
+                            @System.IO.Path.GetFileName(item.Blob.Name)
+                        </a>
+                    </li>
+                }
+            }
+
+        </ul>
+    </div>
 </div>
-
-

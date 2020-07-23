@@ -1,15 +1,45 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
+using EnergyGO.Kowanet.Website.Models;
+using EnergyGO.Kowanet.Website.Models.Options;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 
 namespace EnergyGO.Kowanet.Website.Controllers
 {
-    [ResponseCache(Duration = 86400)]
     public class ResultsController : Controller
     {
-        [HttpGet]
-        [ResponseCache(Duration = 86400)]
-        public IActionResult Index()
+        private StorageOptions _storageOptions;
+
+        public ResultsController(IOptions<StorageOptions> options)
         {
-            return View();
+            _storageOptions = options.Value;
+        }
+
+        public IActionResult Index(string directory = "")
+        {
+            var blobServiceClient = new BlobServiceClient(_storageOptions.ConnectionString);
+            var blobContainerClient = blobServiceClient.GetBlobContainerClient(_storageOptions.ContainerName);
+
+            var blobItems = blobContainerClient.GetBlobsByHierarchy(prefix: directory, delimiter: "/");
+            
+            var dirItems = directory.TrimEnd('/').Split('/');
+
+            var model = new FileBrowserViewModel()
+            {
+                ParentDirectory = string.Join('/', dirItems.Take(dirItems.Length - 1)),
+                CurrentDirectory = directory,
+                BlobItems = blobItems,
+                ContainerUrl = blobContainerClient.Uri,
+            };
+
+            return View(model);
         }
     }
 }

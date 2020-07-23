@@ -96,6 +96,7 @@ namespace EnergyGO.Kowanet.Website
         {
             services.AddOptions();
             services.Configure<SparkPostOptions>(Configuration.GetSection("SparkPost"));
+            services.Configure<StorageOptions>(Configuration.GetSection("Storage"));
         }
 
         /// <summary>
