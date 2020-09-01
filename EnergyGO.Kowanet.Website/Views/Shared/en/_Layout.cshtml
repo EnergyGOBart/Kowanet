@@ -35,6 +35,16 @@
                     <li><a asp-area="" asp-controller="About" asp-action="Index">Goal</a></li>
                     <li><a asp-area="" asp-controller="Results" asp-action="Index">Results</a></li>
                     <li><a asp-area="" asp-controller="Partners" asp-action="Index">Partners</a></li>
+                    <li class="dropdown">
+                        <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                            More info...
+                            <span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a asp-area="" asp-controller="Information" asp-action="NaturalGasFree">Fossil free</a></li>
+                        </ul>
+                    </li>
+
                     <li><a asp-area="" asp-controller="Contact" asp-action="Index">Contact</a></li>
                 </ul>
 
