@@ -46,7 +46,7 @@ dl
 
 /* Jumbotron image */
 .jumbotron {
-    margin-bottom: 0;
+    margin-bottom: 2em;
     background-image: url('/images/jumbotron.jpg');
     background-position: 0 25%;
     background-size: cover;

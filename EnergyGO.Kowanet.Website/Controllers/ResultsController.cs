@@ -17,6 +17,8 @@ namespace EnergyGO.Kowanet.Website.Controllers
     {
         private StorageOptions _storageOptions;
 
+        public const string WikiUrl = "https://nl.wikipedia.org/wiki/Koel_warmtenet";
+
         public ResultsController(IOptions<StorageOptions> options)
         {
             _storageOptions = options.Value;
@@ -40,6 +42,11 @@ namespace EnergyGO.Kowanet.Website.Controllers
             };
 
             return View(model);
+        }
+
+        public IActionResult Wiki()
+        {
+            return Redirect(WikiUrl);
         }
     }
 }

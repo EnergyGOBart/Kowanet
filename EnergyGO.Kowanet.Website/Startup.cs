@@ -1,4 +1,5 @@
 ﻿using EnergyGO.Kowanet.Website.Common;
+using EnergyGO.Kowanet.Website.Controllers;
 using EnergyGO.Kowanet.Website.Models.Options;
 using EnergyGO.Kowanet.Website.Services;
 using EnergyGO.Kowanet.Website.Validation;
@@ -71,7 +72,10 @@ namespace EnergyGO.Kowanet.Website
 
             // [NwebSec] Registered after static files, to set headers for dynamic content.
             app.UseXfo(xfo => xfo.Deny());
-            app.UseRedirectValidation(); // Register this earlier if there's middleware that might redirect.
+            app.UseRedirectValidation(opts => // Register this earlier if there's middleware that might redirect.
+            {
+                opts.AllowedDestinations(ResultsController.WikiUrl);
+            });
             ConfigureCsp(app);
 
             app.UseMvc(routes =>

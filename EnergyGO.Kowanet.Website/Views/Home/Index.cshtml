@@ -3,60 +3,44 @@
     ViewData["Title"] = "Home";
 }
 
-<!-- Main jumbotron for a primary marketing message or call to action -->
 <div class="jumbotron">
     <div class="container">
         <h1 class="text-capitalize">Koele Warmtenetten</h1>
         <p>
-            Ontwikkeling van flexibele en uitbreidbare (open) koele warmtenetten van 15 - 30 °C.
+            Ontwikkeling van flexibele en uitbreidbare (open) koele warmtenetten van 15 - 50 °C.
         </p>
         <p><a class="btn btn-primary btn-lg" role="button" asp-controller="About" asp-action="Index">Meer weten &raquo;</a></p>
     </div>
 </div>
 
-<div class="container vertical-separation">
-    <!-- Example row of columns -->
+<div class="container">
     <div class="row">
-        <div class="col-md-4 text-center">
-            <div>
-                <i class="text-danger far fa-users fa-6x"></i>
+        <div class="col-md-12 text-left">
+            <div class="panel panel-default">
+                <div class="panel-body">
+
+                    <p>
+                        Het TKI project Koele WarmteNetten (KoWaNet of 5GDHC) heeft voor degene, die energie uitwisselnetten wil initiëren en uiteindelijk wil beheren, aanvullende technische, financiële en organisatorische informatie samengesteld.  De onderstaande informatie is op deze website onder de <a asp-action="Index" asp-controller="Results">resultaten</a> terug te vinden.
+                    </p>
+                    <ul>
+                        <li>
+                            Twee online technisch handboeken voor het ontwikkelen van een koel warmtenet.
+                        </li>
+                        <li>
+                            Een multi-stakeholder (reken)tool om de Total Cost of Ownership (netto contante waarde) van een koel warmtenet te vergelijken met 4 andere warmtenet varianten.
+                        </li>
+                        <li>
+                            Een beschrijving van de procesaanpak voor de ontwikkeling van een koel warmtenet van initiatief tot uitvoering inclusief organisatie- en participatievormen
+                        </li>
+                        <li>
+                            Een <a asp-action="Wiki" asp-controller="Results">wikipedia pagina</a> voor stakeholders en eindgebruikers met oplossingen en alternatieven voor voorkomende ruimtelijke, juridische, economische en politieke barrières.
+                        </li>
+                    </ul>
+                    <p class="small">
+                        Dit project werd mede gefinancierd door het Topconsortium Kennis en Innovatie Urban Energy in de programmalijn Flexibele Energie Infrastructuur
+                    </p>
+                </div>
             </div>
-            <h2>Deelnemers</h2>
-            <p>Het KoWaNet project wordt uitgevoerd door 4 projectpartners en ondersteund door 10 marktpartijen en stakeholders.</p>
-            <p>Samen gaan zij de uitdaging aan om koele warmtenetten in Nederland werkelijkheid te maken.</p>
-            <p><a class="btn btn-primary" role="button" asp-controller="Partners">Bekijk projectpartners &raquo;</a></p>
-            <p>&nbsp;</p>
-        </div>
-        <div class="col-md-4 text-center">
-            <div>
-                <i class="text-danger far fa-file-alt fa-6x"></i>
-            </div>
-            <h2>Resultaten</h2>
-            <p>
-                KoWaNet streeft naar het ontwikkelen van een template voor het technisch ontwerp van een koel warmtenet,
-                een business decision support tool en een online handboek voor het realiseren van een koel warmtenet.
-            </p>
-            <p>
-                Deze tools worden toegepast in praktijkcases waarin de repliceerbaarheid van bovenstaande
-                middelen en concepten wordt aangetoond.
-            </p>
-            <p>
-                <a class="btn btn-primary" role="button" asp-controller="Results">Bekijk resultaten &raquo;</a>
-            </p>
-            <p>&nbsp;</p>
-        </div>
-        <div class="col-md-4 text-center">
-            <div>
-                <i class="text-danger far fa-money-bill-alt fa-6x"></i>
-            </div>
-            <h2>TKI Project</h2>
-            <p>
-                Dit project wordt mede gefinancieerd door het Topconsortium Kennis en Innovatie <em>Urban Energy</em> in de programmalijn <em>Flexibele Energie Infrastructuur.</em>
-            </p>
-            <p>
-                <a class="btn btn-primary" href="http://tki-urbanenergy.nl" target="_blank" role="button">Naar TKI website &raquo;</a>
-            </p>
-            <p>&nbsp;</p>
         </div>
     </div>
 </div>
