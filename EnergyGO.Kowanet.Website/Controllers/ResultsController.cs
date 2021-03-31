@@ -17,7 +17,7 @@ namespace EnergyGO.Kowanet.Website.Controllers
     {
         private StorageOptions _storageOptions;
 
-        public const string WikiUrl = "https://nl.wikipedia.org/wiki/Koel_warmtenet";
+        public const string WikiUrl = "https://energygo.blob.core.windows.net/kowanet/D3.2%20Wako%20Wiki/Wako%20Wiki%20met%20cover.pdf";
 
         public ResultsController(IOptions<StorageOptions> options)
         {
