@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using System;
 
 namespace EnergyGO.Kowanet.Website.Common
@@ -10,15 +12,21 @@ namespace EnergyGO.Kowanet.Website.Common
     ///    Replaces the antiforgery token, which needs a cookie; this check uses request headers only.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-    public sealed class RequireSameOriginAttribute : ActionFilterAttribute
+    public sealed partial class RequireSameOriginAttribute : ActionFilterAttribute
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
-            if (!IsSameOrigin(context.HttpContext.Request))
+            var request = context.HttpContext.Request;
+            if (!IsSameOrigin(request))
             {
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<RequireSameOriginAttribute>>();
+                LogRejected(logger, request.Path, request.Headers["Sec-Fetch-Site"].ToString(), request.Headers.Origin.ToString());
                 context.Result = new BadRequestResult();
             }
         }
+
+        [LoggerMessage(Level = LogLevel.Warning, Message = "Rejected cross-site post to {Path} (Sec-Fetch-Site: {FetchSite}, Origin: {Origin})")]
+        private static partial void LogRejected(ILogger logger, string path, string fetchSite, string origin);
 
         private static bool IsSameOrigin(HttpRequest request)
         {
