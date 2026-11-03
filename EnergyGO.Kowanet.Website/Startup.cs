@@ -15,14 +15,16 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.RateLimiting;
+using System.Threading.Tasks;
 
 namespace EnergyGO.Kowanet.Website
 {
-    public class Startup
+    public partial class Startup
     {
         public Startup(IConfiguration configuration)
         {
@@ -154,8 +156,18 @@ namespace EnergyGO.Kowanet.Website
                             PermitLimit = 5,
                             Window = TimeSpan.FromMinutes(10)
                         }));
+                options.OnRejected = (context, cancellationToken) =>
+                {
+                    // The client IP is personal data, so only the path is logged.
+                    var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Startup>>();
+                    LogRateLimited(logger, context.HttpContext.Request.Path);
+                    return ValueTask.CompletedTask;
+                };
             });
         }
+
+        [LoggerMessage(Level = LogLevel.Warning, Message = "Rate limit exceeded for {Path}")]
+        private static partial void LogRateLimited(ILogger logger, string path);
 
         /// <summary>
         ///    Configures the dependency injection.
