@@ -16,6 +16,13 @@ Provides the main website for the KoWaNet project, with information about the pr
   - `Storage__ConnectionString`
   - `APPLICATIONINSIGHTS_CONNECTION_STRING` (copy from the Application Insights resource)
 
+## Privacy
+
+The site sets no cookies and loads no analytics script in the browser. Usage is measured on the server only (Application Insights request telemetry). Keep it that way:
+
+- The contact form is protected against cross-site posts by checking request headers (`RequireSameOriginAttribute`), not by an antiforgery cookie.
+- YouTube videos are embedded from `youtube-nocookie.com`.
+
 ## Contributors
 
 Development: [Bart Roossien](bart.roossien@energygo.nl)

@@ -237,12 +237,12 @@ namespace EnergyGO.Kowanet.Website
                 SupportedUICultures = supportedCultures
             };
 
-            /* Providers to determine a culture for each request. There are multiple providers available:
-             *   RouteData In the query string (?culture=en-US&ui-culture=en-US)
-             *   2. In a cookie called ASPNET_CULTURE (c=en-US|uic=en-US)
-             *   3. Using the Accept-Language header
+            /* Providers to determine a culture for each request, in order. The site uses no
+             * cookies, so the cookie provider is not used.
+             *   1. The route path (/en/...)
+             *   2. The query string (?culture=en-US&ui-culture=en-US)
+             *   3. The Accept-Language header
              *   4. The default culture
-             *   5. The local thread culture
              */
             localizationOptions.RequestCultureProviders = new List<IRequestCultureProvider>()
             {
@@ -253,10 +253,7 @@ namespace EnergyGO.Kowanet.Website
                 new QueryStringRequestCultureProvider() {Options = localizationOptions},
 
                 // Gets the culture from the Accept-language header
-                new AcceptLanguageHeaderRequestCultureProvider() {Options = localizationOptions },
-
-                // Get the culture from a cookie called ASPNET_CULTURE (c=en-US}uic=en-US)
-                new CookieRequestCultureProvider() { Options = localizationOptions}
+                new AcceptLanguageHeaderRequestCultureProvider() {Options = localizationOptions }
             };
 
             // Add the RequestLocalizationOptions to the services
@@ -285,14 +282,8 @@ namespace EnergyGO.Kowanet.Website
         {
             app.UseCsp(options => options
                .DefaultSources(s => s.Self())
-               .ScriptSources(s =>
-                    s.Self()
-                    .CustomSources("https://az416426.vo.msecnd.net"))
-               .ConnectSources(
-                    s => s.Self()
-                    .CustomSources("https://dc.services.visualstudio.com"))
-                .FrameSources(s => s.CustomSources("https://www.youtube.com"))  // Forward compatibility
-                .ChildSources(s => s.CustomSources("https://www.youtube.com"))  // Backward compatibility
+                .FrameSources(s => s.CustomSources("https://www.youtube-nocookie.com"))  // Forward compatibility
+                .ChildSources(s => s.CustomSources("https://www.youtube-nocookie.com"))  // Backward compatibility
             );
             //               .ReportUris(r => r.Uris("/report")));
 

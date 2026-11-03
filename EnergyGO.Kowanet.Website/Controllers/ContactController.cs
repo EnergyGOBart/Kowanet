@@ -1,4 +1,5 @@
-﻿using EnergyGO.Kowanet.Website.Models;
+﻿using EnergyGO.Kowanet.Website.Common;
+using EnergyGO.Kowanet.Website.Models;
 using EnergyGO.Kowanet.Website.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -21,15 +22,15 @@ namespace EnergyGO.Kowanet.Website.Controllers
             this.logger = logger;
         }
 
-        // Not cached: the form contains a per-user antiforgery token.
         [HttpGet]
+        [ResponseCache(Duration = 86400)]
         public IActionResult Index()
         {
             return View();
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RequireSameOrigin]
         [EnableRateLimiting(RateLimitPolicy)]
         public async Task<IActionResult> Index(ContactViewModel model)
         {
