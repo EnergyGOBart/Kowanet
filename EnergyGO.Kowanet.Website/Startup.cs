@@ -17,6 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using OpenTelemetry.Trace;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -38,6 +39,9 @@ namespace EnergyGO.Kowanet.Website
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddApplicationInsightsTelemetry();
+
+            // Blob Storage calls are traced by the Azure SDK and collected automatically.
+            services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddSource(EmailSender.ActivitySourceName));
 
             // Enable MVC
             var mvc = services.AddControllersWithViews(options =>

@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Net.Mail;
@@ -16,6 +17,11 @@ namespace EnergyGO.Kowanet.Website.Services
     // Dependency injection: services.AddSingleton<IEmailSender, EmailSender>(); in ConfigureServices in startup
     public class EmailSender : IEmailSender
     {
+        // SmtpClient doesn't report its calls, so they are traced here and show up as
+        // dependencies in Application Insights (registered in Startup).
+        public const string ActivitySourceName = "EnergyGO.Kowanet.Website.Email";
+        private static readonly ActivitySource activitySource = new ActivitySource(ActivitySourceName);
+
         private SparkPostOptions mailOptions;
 
         public EmailSender(IOptions<SparkPostOptions> options)
@@ -43,7 +49,20 @@ namespace EnergyGO.Kowanet.Website.Services
                 Credentials = new System.Net.NetworkCredential(mailOptions.User, mailOptions.Key)
             };
 
-            await smtp.SendMailAsync(mail);
+            using var activity = activitySource.StartActivity("SMTP send", ActivityKind.Client);
+            activity?.SetTag("server.address", mailOptions.Server);
+            activity?.SetTag("server.port", mailOptions.Port);
+
+            try
+            {
+                await smtp.SendMailAsync(mail);
+            }
+            catch (Exception ex)
+            {
+                activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
+                activity?.AddException(ex);
+                throw;
+            }
         }
     }
 }
