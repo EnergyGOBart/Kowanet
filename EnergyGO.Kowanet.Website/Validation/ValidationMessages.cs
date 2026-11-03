@@ -1,6 +1,6 @@
 ﻿namespace EnergyGO.Kowanet.Website.Validation
 {
-    class ValidationMessages
+    sealed class ValidationMessages
     {
     }
 }

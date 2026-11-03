@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net.Mail;
 using System.Threading.Tasks;
@@ -28,7 +29,7 @@ namespace EnergyGO.Kowanet.Website.Services
             {
                 From = new MailAddress("no-reply@energygo.nl"),
                 Subject = "[KoWaNet] " + subject,
-                Body = string.Format("{0}\n\ncontact: {1}", message, email),
+                Body = string.Format(CultureInfo.InvariantCulture, "{0}\n\ncontact: {1}", message, email),
             };
 
             mail.To.Add(mailOptions.Recipient);

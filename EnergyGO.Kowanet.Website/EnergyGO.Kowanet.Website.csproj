@@ -2,6 +2,12 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- The neutral resources (*.resx without culture) are Dutch -->
+    <NeutralLanguage>nl</NeutralLanguage>
+    <!-- Built-in .NET code analyzers (quality and style) -->
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <ApplicationInsightsResourceId>/subscriptions/7afba18a-5a82-4d16-a823-ddc543439d84/resourcegroups/websites/providers/microsoft.insights/components/kowanet</ApplicationInsightsResourceId>
     <ApplicationInsightsAnnotationResourceId>/subscriptions/7afba18a-5a82-4d16-a823-ddc543439d84/resourcegroups/websites/providers/microsoft.insights/components/kowanet</ApplicationInsightsAnnotationResourceId>
   </PropertyGroup>
@@ -29,7 +35,7 @@
     <EmbeddedResource Update="Resources\Validation\ValidationMessages.en.resx">
       <Generator></Generator>
     </EmbeddedResource>
-    <EmbeddedResource Update="Resources\Validation\ValidationMessages.nl.resx">
+    <EmbeddedResource Update="Resources\Validation\ValidationMessages.resx">
       <Generator></Generator>
     </EmbeddedResource>
   </ItemGroup>

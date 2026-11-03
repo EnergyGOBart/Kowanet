@@ -124,7 +124,7 @@ namespace EnergyGO.Kowanet.Website
         ///    which terminates TLS before forwarding the request to the app.
         /// </summary>
         /// <param name="services"></param>
-        private void EnableForwardedHeaders(IServiceCollection services)
+        private static void EnableForwardedHeaders(IServiceCollection services)
         {
             services.Configure<ForwardedHeadersOptions>(options =>
             {
@@ -141,7 +141,7 @@ namespace EnergyGO.Kowanet.Website
         ///    Limits how often a single client can post the contact form.
         /// </summary>
         /// <param name="services"></param>
-        private void EnableRateLimiting(IServiceCollection services)
+        private static void EnableRateLimiting(IServiceCollection services)
         {
             services.AddRateLimiter(options =>
             {
@@ -161,7 +161,7 @@ namespace EnergyGO.Kowanet.Website
         ///    Configures the dependency injection.
         /// </summary>
         /// <param name="services"></param>
-        private void DependencyInjection(IServiceCollection services)
+        private static void DependencyInjection(IServiceCollection services)
         {
             services.AddSingleton<IEmailSender, EmailSender>();
         }
@@ -170,7 +170,7 @@ namespace EnergyGO.Kowanet.Website
         ///    Enables localization.
         /// </summary>
         /// <param name="services"></param>
-        private void EnableLocalization(IServiceCollection services)
+        private static void EnableLocalization(IServiceCollection services)
         {
             // Defines the supported cultures
             var supportedCultures = new[]
@@ -231,7 +231,7 @@ namespace EnergyGO.Kowanet.Website
         ///    Configure content security protocol (CSP).
         /// </summary>
         /// <param name="app"></param>
-        private void ConfigureCsp(IApplicationBuilder app)
+        private static void ConfigureCsp(IApplicationBuilder app)
         {
             app.UseCsp(options => options
                .DefaultSources(s => s.Self())

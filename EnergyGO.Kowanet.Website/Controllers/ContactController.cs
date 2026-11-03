@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace EnergyGO.Kowanet.Website.Controllers
 {
-    public class ContactController : Controller
+    public partial class ContactController : Controller
     {
         public const string RateLimitPolicy = "contact";
 
@@ -52,12 +52,15 @@ namespace EnergyGO.Kowanet.Website.Controllers
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Failed to send contact form email");
+                LogSendFailed(logger, ex);
                 ViewBag.Status = Resources.Translations.ContactFormFailedStatus;
                 ViewBag.Message = Resources.Translations.ContactFormFailedMessage;
             }
 
             return View("SendResult", model);
         }
+
+        [LoggerMessage(Level = LogLevel.Error, Message = "Failed to send contact form email")]
+        private static partial void LogSendFailed(ILogger logger, Exception exception);
     }
 }
