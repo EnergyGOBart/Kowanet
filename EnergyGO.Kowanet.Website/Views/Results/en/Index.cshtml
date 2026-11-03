@@ -13,7 +13,7 @@
             @if (!string.IsNullOrEmpty(Model.CurrentDirectory))
             {
                 <li>
-                    <i class="glyphicon glyphicon-folder-close"></i>
+                    <i class="far fa-fw fa-folder"></i>
                     <a asp-action="Index" asp-route-directory="@Model.ParentDirectory">
                         ..
                     </a>
@@ -27,7 +27,7 @@
                     var directory = string.IsNullOrEmpty(Model.CurrentDirectory) ? item.Prefix : Model.CurrentDirectory + "/" + item.Prefix;
 
                     <li>
-                        <i class="glyphicon glyphicon-folder-close"></i>
+                        <i class="far fa-fw fa-folder"></i>
                         <a asp-action="Index" asp-route-directory="@directory">
                             @item.Prefix
                         </a>
@@ -36,7 +36,7 @@
                 else
                 {
                     <li>
-                        <i class="glyphicon glyphicon-file"></i>
+                        <i class="far fa-fw fa-file"></i>
                         <a href="@Model.ContainerUrl/@item.Blob.Name" target="_blank">
                             @System.IO.Path.GetFileName(item.Blob.Name)
                         </a>
