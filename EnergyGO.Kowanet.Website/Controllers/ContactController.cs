@@ -44,8 +44,12 @@ namespace EnergyGO.Kowanet.Website.Controllers
                 if (String.IsNullOrEmpty(model.Email))
                 {
                     await emailSender.SendEmailAsync(model.RealEmail, model.Subject, model.Message);
+                    LogSent(logger);
                 }
-                                
+                else
+                {
+                    LogSpamCaught(logger);
+                }
 
                 ViewBag.Status = Resources.Translations.ContactFormSuccessStatus;
                 ViewBag.Message = Resources.Translations.ContactFormSuccessMessage;
@@ -59,6 +63,13 @@ namespace EnergyGO.Kowanet.Website.Controllers
 
             return View("SendResult", model);
         }
+
+        // Never log the email address, subject or message: these are personal data.
+        [LoggerMessage(Level = LogLevel.Information, Message = "Contact form email sent")]
+        private static partial void LogSent(ILogger logger);
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Contact form submission caught by the spam filter")]
+        private static partial void LogSpamCaught(ILogger logger);
 
         [LoggerMessage(Level = LogLevel.Error, Message = "Failed to send contact form email")]
         private static partial void LogSendFailed(ILogger logger, Exception exception);
