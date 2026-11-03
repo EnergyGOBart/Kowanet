@@ -26,10 +26,13 @@ namespace EnergyGO.Kowanet.Website.Controllers
 
         public IActionResult Index(string directory = "")
         {
+            // An empty query string value (?directory=) binds to null.
+            directory ??= "";
+
             var blobServiceClient = new BlobServiceClient(_storageOptions.ConnectionString);
             var blobContainerClient = blobServiceClient.GetBlobContainerClient(_storageOptions.ContainerName);
 
-            var blobItems = blobContainerClient.GetBlobsByHierarchy(prefix: directory, delimiter: "/");
+            var blobItems = blobContainerClient.GetBlobsByHierarchy(BlobTraits.None, BlobStates.None, delimiter: "/", prefix: directory);
             
             var dirItems = directory.TrimEnd('/').Split('/');
 

@@ -5,14 +5,20 @@ using EnergyGO.Kowanet.Website.Services;
 using EnergyGO.Kowanet.Website.Validation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Localization.Routing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.RateLimiting;
 
 namespace EnergyGO.Kowanet.Website
 {
@@ -28,8 +34,10 @@ namespace EnergyGO.Kowanet.Website
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddApplicationInsightsTelemetry();
+
             // Enable MVC
-            var mvc = services.AddMvc(options =>
+            var mvc = services.AddControllersWithViews(options =>
             {
                 // Add localization pipeline
                 options.Filters.Add(new MiddlewareFilterAttribute(typeof(LocalizationPipeline)));
@@ -46,25 +54,30 @@ namespace EnergyGO.Kowanet.Website
 
             ApplicationOptions(services);
             EnableLocalization(services);
+            EnableForwardedHeaders(services);
+            EnableRateLimiting(services);
             DependencyInjection(services);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            // Must run first, so the scheme and client IP from the Azure front end are used.
+            app.UseForwardedHeaders();
+
             if (env.IsDevelopment())
             {
-                app.UseBrowserLink();
                 app.UseDeveloperExceptionPage();
             }
             else
             {
                 app.UseStatusCodePagesWithRedirects("/Error/{0}");
                 app.UseExceptionHandler("/Error/Unknown");
+
+                // [NwebSec] Registered before static files to always set header
+                app.UseHsts(hsts => hsts.MaxAge(365));
             }
 
-            // [NwebSec] Registered before static files to always set header
-            // app.UseHsts(hsts => hsts.MaxAge(365));
             app.UseXContentTypeOptions();
             app.UseReferrerPolicy(opts => opts.NoReferrer());
 
@@ -78,17 +91,20 @@ namespace EnergyGO.Kowanet.Website
             });
             ConfigureCsp(app);
 
-            app.UseMvc(routes =>
+            app.UseRouting();
+            app.UseRateLimiter();
+
+            app.UseEndpoints(endpoints =>
             {
                 // Localization
-                routes.MapRoute(
+                endpoints.MapControllerRoute(
                     name: "localization",
-                    template: "{culture=nl}/{controller=Home}/{action=Index}/{id?}");
+                    pattern: "{culture=nl}/{controller=Home}/{action=Index}/{id?}");
 
                 // Default route
-                routes.MapRoute(
+                endpoints.MapControllerRoute(
                         name: "default",
-                        template: "{controller=Home}/{action=Index}/{id?}");
+                        pattern: "{controller=Home}/{action=Index}/{id?}");
             });
         }
 
@@ -101,6 +117,44 @@ namespace EnergyGO.Kowanet.Website
             services.AddOptions();
             services.Configure<SparkPostOptions>(Configuration.GetSection("SparkPost"));
             services.Configure<StorageOptions>(Configuration.GetSection("Storage"));
+        }
+
+        /// <summary>
+        ///    Trusts the X-Forwarded-For/-Proto headers set by the Azure App Service front end,
+        ///    which terminates TLS before forwarding the request to the app.
+        /// </summary>
+        /// <param name="services"></param>
+        private void EnableForwardedHeaders(IServiceCollection services)
+        {
+            services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+                // The App Service front ends are not on a fixed address. Only the last
+                // forwarded value (added by the front end itself) is used.
+                options.KnownIPNetworks.Clear();
+                options.KnownProxies.Clear();
+            });
+        }
+
+        /// <summary>
+        ///    Limits how often a single client can post the contact form.
+        /// </summary>
+        /// <param name="services"></param>
+        private void EnableRateLimiting(IServiceCollection services)
+        {
+            services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                options.AddPolicy(ContactController.RateLimitPolicy, context =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 5,
+                            Window = TimeSpan.FromMinutes(10)
+                        }));
+            });
         }
 
         /// <summary>

@@ -15,24 +15,16 @@ namespace EnergyGO.Kowanet.Website.Services
     // Dependency injection: services.AddSingleton<IEmailSender, EmailSender>(); in ConfigureServices in startup
     public class EmailSender : IEmailSender
     {
-        private SmtpClient smtp = null;
         private SparkPostOptions mailOptions;
 
         public EmailSender(IOptions<SparkPostOptions> options)
         {
             mailOptions = options.Value;
-
-            smtp = new SmtpClient(mailOptions.Server)
-            {
-                EnableSsl = true,
-                Port = mailOptions.Port,
-                Credentials = new System.Net.NetworkCredential(mailOptions.User, mailOptions.Key)
-            };
         }
 
-        public Task SendEmailAsync(string email, string subject, string message)
+        public async Task SendEmailAsync(string email, string subject, string message)
         {
-            var mail = new MailMessage()
+            using var mail = new MailMessage()
             {
                 From = new MailAddress("no-reply@energygo.nl"),
                 Subject = "[KoWaNet] " + subject,
@@ -41,9 +33,16 @@ namespace EnergyGO.Kowanet.Website.Services
 
             mail.To.Add(mailOptions.Recipient);
             mail.ReplyToList.Add(new MailAddress(email));
-            
-            smtp.SendAsync(mail, null);
-            return Task.CompletedTask;
+
+            // SmtpClient is not thread-safe, so use a new instance for every message.
+            using var smtp = new SmtpClient(mailOptions.Server)
+            {
+                EnableSsl = true,
+                Port = mailOptions.Port,
+                Credentials = new System.Net.NetworkCredential(mailOptions.User, mailOptions.Key)
+            };
+
+            await smtp.SendMailAsync(mail);
         }
     }
 }

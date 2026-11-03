@@ -7,7 +7,8 @@ namespace EnergyGO.Kowanet.Website.Controllers
 {
     public class ErrorController : Controller
     {
-        [ResponseCache(Duration = 86400)]
+        // Never cache: the exception handler renders this page under the URL that failed.
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult Unknown()
         {
             HttpContext.Response.StatusCode = (int)HttpStatusCode.BadRequest;

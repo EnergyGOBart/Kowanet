@@ -1,6 +1,8 @@
 ﻿using EnergyGO.Kowanet.Website.Models;
 using EnergyGO.Kowanet.Website.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Threading.Tasks;
 
@@ -8,14 +10,18 @@ namespace EnergyGO.Kowanet.Website.Controllers
 {
     public class ContactController : Controller
     {
-        private IEmailSender emailSender;
+        public const string RateLimitPolicy = "contact";
 
-        public ContactController(IEmailSender emailSender)
+        private IEmailSender emailSender;
+        private ILogger<ContactController> logger;
+
+        public ContactController(IEmailSender emailSender, ILogger<ContactController> logger)
         {
             this.emailSender = emailSender;
+            this.logger = logger;
         }
 
-        [ResponseCache(Duration = 86400)]
+        // Not cached: the form contains a per-user antiforgery token.
         [HttpGet]
         public IActionResult Index()
         {
@@ -24,6 +30,7 @@ namespace EnergyGO.Kowanet.Website.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting(RateLimitPolicy)]
         public async Task<IActionResult> Index(ContactViewModel model)
         {
             if (!ModelState.IsValid)
@@ -43,9 +50,9 @@ namespace EnergyGO.Kowanet.Website.Controllers
                 ViewBag.Status = Resources.Translations.ContactFormSuccessStatus;
                 ViewBag.Message = Resources.Translations.ContactFormSuccessMessage;
             }
-            catch (Exception )
+            catch (Exception ex)
             {
-                // Logging required
+                logger.LogError(ex, "Failed to send contact form email");
                 ViewBag.Status = Resources.Translations.ContactFormFailedStatus;
                 ViewBag.Message = Resources.Translations.ContactFormFailedMessage;
             }
