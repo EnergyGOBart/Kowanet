@@ -10,5 +10,12 @@ namespace EnergyGO.Kowanet.Website.Controllers
         {
             return View();
         }
+
+        [HttpGet]
+        [ResponseCache(Duration = 86400)]
+        public IActionResult Privacy()
+        {
+            return View();
+        }
     }
 }
