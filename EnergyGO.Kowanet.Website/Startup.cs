@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Localization.Routing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Rewrite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -71,6 +72,9 @@ namespace EnergyGO.Kowanet.Website
 
             // Must run first, so the scheme and client IP from the Azure front end are used.
             app.UseForwardedHeaders();
+
+            // The site is served from the domain without www only, www.* is permanently redirected to it.
+            app.UseRewriter(new RewriteOptions().AddRedirectToNonWwwPermanent());
 
             if (env.IsDevelopment())
             {
