@@ -18,7 +18,7 @@ namespace EnergyGO.Kowanet.Website.Services
     /// </remarks>
     public sealed partial class EmailSender : IEmailSender, IDisposable
     {
-        private const string SenderAddress = "KoWaNet <no-reply@energygo.nl>";
+        private const string SenderAddress = "KoWaNet <DoNotReply@energygo.nl>";
 
         private EmailOptions mailOptions;
         private ILogger<EmailSender> logger;
