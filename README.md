@@ -14,7 +14,7 @@ Provides the main website for the KoWaNet project, with information about the pr
 - Secrets are not stored in `appsettings.json`. Set them as app settings. On Linux use `__` instead of `:` in the names:
   - `Lettermint__ProjectToken` (a project sending token, `lm_...`)
   - `Storage__ConnectionString`
-  - `APPLICATIONINSIGHTS_CONNECTION_STRING` (copy from the Application Insights resource)
+  - `APPLICATIONINSIGHTS_CONNECTION_STRING` (copy from the Application Insights resource; without it no telemetry is collected)
 
 ## Privacy
 

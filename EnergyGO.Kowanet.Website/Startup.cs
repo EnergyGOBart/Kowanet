@@ -38,8 +38,14 @@ namespace EnergyGO.Kowanet.Website
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            // Calls to Lettermint (HTTP) and Blob Storage (Azure SDK) are collected automatically.
-            services.AddApplicationInsightsTelemetry();
+            // Telemetry is sent to Application Insights in every environment (e.g. a test slot) that has
+            // the following app setting. Without it (e.g. when running locally) nothing is collected.
+            //  APPLICATIONINSIGHTS_CONNECTION_STRING=<Your Connection String>
+            if (!string.IsNullOrWhiteSpace(Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+            {
+                // Calls to Lettermint (HTTP) and Blob Storage (Azure SDK) are collected automatically.
+                services.AddApplicationInsightsTelemetry();
+            }
 
             // Enable MVC
             var mvc = services.AddControllersWithViews(options =>
