@@ -12,7 +12,7 @@ Provides the main website for the KoWaNet project, with information about the pr
 - Runtime stack: .NET 10.
 - Enable *HTTPS Only* on the web app; the app sends HSTS headers on HTTPS requests.
 - Secrets are not stored in `appsettings.json`. Set them as app settings. On Linux use `__` instead of `:` in the names:
-  - `SparkPost__Key`
+  - `Lettermint__ProjectToken` (a project sending token, `lm_...`)
   - `Storage__ConnectionString`
   - `APPLICATIONINSIGHTS_CONNECTION_STRING` (copy from the Application Insights resource)
 

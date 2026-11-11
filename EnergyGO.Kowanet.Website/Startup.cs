@@ -17,7 +17,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using OpenTelemetry.Trace;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -38,10 +37,8 @@ namespace EnergyGO.Kowanet.Website
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            // Calls to Lettermint (HTTP) and Blob Storage (Azure SDK) are collected automatically.
             services.AddApplicationInsightsTelemetry();
-
-            // Blob Storage calls are traced by the Azure SDK and collected automatically.
-            services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddSource(EmailSender.ActivitySourceName));
 
             // Enable MVC
             var mvc = services.AddControllersWithViews(options =>
@@ -68,9 +65,9 @@ namespace EnergyGO.Kowanet.Website
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger,
-            IOptions<SparkPostOptions> mailOptions, IOptions<StorageOptions> storageOptions)
+            IEmailSender emailSender, IOptions<EmailOptions> mailOptions, IOptions<StorageOptions> storageOptions)
         {
-            CheckConfiguration(logger, mailOptions.Value, storageOptions.Value);
+            CheckConfiguration(logger, emailSender, mailOptions.Value, storageOptions.Value);
 
             // Must run first, so the scheme and client IP from the Azure front end are used.
             app.UseForwardedHeaders();
@@ -125,7 +122,7 @@ namespace EnergyGO.Kowanet.Website
         private void ApplicationOptions(IServiceCollection services)
         {
             services.AddOptions();
-            services.Configure<SparkPostOptions>(Configuration.GetSection("SparkPost"));
+            services.Configure<EmailOptions>(Configuration.GetSection("Lettermint"));
             services.Configure<StorageOptions>(Configuration.GetSection("Storage"));
         }
 
@@ -134,14 +131,11 @@ namespace EnergyGO.Kowanet.Website
         ///    deployment shows up in the log at startup instead of on first use. The app
         ///    still starts: pages that don't need the setting keep working.
         /// </summary>
-        private static void CheckConfiguration(ILogger logger, SparkPostOptions mail, StorageOptions storage)
+        private static void CheckConfiguration(ILogger logger, IEmailSender emailSender, EmailOptions mail, StorageOptions storage)
         {
             var settings = new Dictionary<string, string>
             {
-                ["SparkPost:Server"] = mail.Server,
-                ["SparkPost:User"] = mail.User,
-                ["SparkPost:Key"] = mail.Key,
-                ["SparkPost:Recipient"] = mail.Recipient,
+                ["Lettermint:Recipient"] = mail.Recipient,
                 ["Storage:ConnectionString"] = storage.ConnectionString,
                 ["Storage:ContainerName"] = storage.ContainerName,
             };
@@ -154,9 +148,15 @@ namespace EnergyGO.Kowanet.Website
                     LogSettingMissing(logger, setting.Key, setting.Key.Replace(":", "__", StringComparison.Ordinal));
                 }
             }
+
+            // The token is also checked for its format (lm_...).
+            if (!emailSender.IsConfigured)
+            {
+                LogSettingMissing(logger, "Lettermint:ProjectToken", "Lettermint__ProjectToken");
+            }
         }
 
-        [LoggerMessage(Level = LogLevel.Error, Message = "Setting {Setting} is not configured (app setting {AppSetting})")]
+        [LoggerMessage(Level = LogLevel.Error, Message = "Setting {Setting} is missing or invalid (app setting {AppSetting})")]
         private static partial void LogSettingMissing(ILogger logger, string setting, string appSetting);
 
         /// <summary>

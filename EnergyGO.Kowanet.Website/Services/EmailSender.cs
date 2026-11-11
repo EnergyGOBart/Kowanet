@@ -1,68 +1,94 @@
 ﻿using EnergyGO.Kowanet.Website.Models.Options;
+using Lettermint;
+using Lettermint.Models;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
-using System.Linq;
-using System.Net.Mail;
 using System.Threading.Tasks;
 
 namespace EnergyGO.Kowanet.Website.Services
 {
-    // This class is used by the application to send email for account confirmation and password reset.
-    // For more details see https://go.microsoft.com/fwlink/?LinkID=532713
-    // TODO: create library
-    //
-    // Dependency injection: services.AddSingleton<IEmailSender, EmailSender>(); in ConfigureServices in startup
-    public class EmailSender : IEmailSender
+    /// <summary>
+    ///    Sends email through Lettermint.
+    /// </summary>
+    /// <remarks>
+    ///    A missing or invalid token does not prevent the application from starting. Instead,
+    ///    <see cref="IsConfigured"/> is <see langword="false"/> and every send fails.
+    /// </remarks>
+    public sealed partial class EmailSender : IEmailSender, IDisposable
     {
-        // SmtpClient doesn't report its calls, so they are traced here and show up as
-        // dependencies in Application Insights (registered in Startup).
-        public const string ActivitySourceName = "EnergyGO.Kowanet.Website.Email";
-        private static readonly ActivitySource activitySource = new ActivitySource(ActivitySourceName);
+        private const string SenderAddress = "KoWaNet <no-reply@energygo.nl>";
 
-        private SparkPostOptions mailOptions;
+        private EmailOptions mailOptions;
+        private ILogger<EmailSender> logger;
 
-        public EmailSender(IOptions<SparkPostOptions> options)
+        // The client is thread-safe and reuses its connections, so one instance is shared.
+        private LettermintClient client;
+
+        public EmailSender(IOptions<EmailOptions> options, ILogger<EmailSender> logger)
         {
             mailOptions = options.Value;
+            this.logger = logger;
+            client = CreateClient(mailOptions.ProjectToken);
         }
+
+        public bool IsConfigured => client != null;
 
         public async Task SendEmailAsync(string email, string subject, string message)
         {
-            using var mail = new MailMessage()
+            if (client == null)
             {
-                From = new MailAddress("no-reply@energygo.nl"),
+                throw new InvalidOperationException("Lettermint:ProjectToken is missing or invalid.");
+            }
+
+            var mail = new SendMailRequest
+            {
+                From = SenderAddress,
+                To = [mailOptions.Recipient],
+                ReplyTo = [email],
                 Subject = "[KoWaNet] " + subject,
-                Body = string.Format(CultureInfo.InvariantCulture, "{0}\n\ncontact: {1}", message, email),
+                Text = string.Format(CultureInfo.InvariantCulture, "{0}\n\ncontact: {1}", message, email),
             };
-
-            mail.To.Add(mailOptions.Recipient);
-            mail.ReplyToList.Add(new MailAddress(email));
-
-            // SmtpClient is not thread-safe, so use a new instance for every message.
-            using var smtp = new SmtpClient(mailOptions.Server)
-            {
-                EnableSsl = true,
-                Port = mailOptions.Port,
-                Credentials = new System.Net.NetworkCredential(mailOptions.User, mailOptions.Key)
-            };
-
-            using var activity = activitySource.StartActivity("SMTP send", ActivityKind.Client);
-            activity?.SetTag("server.address", mailOptions.Server);
-            activity?.SetTag("server.port", mailOptions.Port);
 
             try
             {
-                await smtp.SendMailAsync(mail);
+                var response = await client.Emails.SendAsync(mail);
+                LogSendAccepted(logger, response.MessageId, response.Status);
             }
-            catch (Exception ex)
+            catch (LettermintApiException exception)
             {
-                activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
-                activity?.AddException(ex);
+                // Only the status and error code are logged, the message contains personal data.
+                LogSendRejected(logger, (int)exception.StatusCode, exception.Code);
                 throw;
             }
         }
+
+        public void Dispose() => client?.Dispose();
+
+        private static LettermintClient CreateClient(string sendingToken)
+        {
+            // A team token cannot send email.
+            if (string.IsNullOrWhiteSpace(sendingToken) || sendingToken.StartsWith("lm_team_", StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            // This constructor checks the format of the token (lm_...), so a placeholder is rejected.
+            try
+            {
+                return new LettermintClient(sendingToken);
+            }
+            catch (LettermintConfigException)
+            {
+                return null;
+            }
+        }
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Email {MessageId} was accepted by Lettermint, status: {Status}")]
+        private static partial void LogSendAccepted(ILogger logger, string messageId, MessageStatus status);
+
+        [LoggerMessage(Level = LogLevel.Warning, Message = "Email was rejected by Lettermint, HTTP {StatusCode}, code: {Code}")]
+        private static partial void LogSendRejected(ILogger logger, int statusCode, string code);
     }
 }
